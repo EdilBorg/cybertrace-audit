@@ -1,0 +1,90 @@
+/*
+ * Zed Attack Proxy (ZAP) and its related class files.
+ *
+ * ZAP is an HTTP/HTTPS proxy for assessing web application security.
+ *
+ * Copyright 2024 The ZAP Development Team
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.zaproxy.cybertrace;
+
+import org.parosproxy.paros.Constant;
+import org.parosproxy.paros.extension.ExtensionAdaptor;
+import org.parosproxy.paros.extension.ExtensionHook;
+import org.parosproxy.paros.extension.ExtensionHookView;
+import org.parosproxy.paros.view.View;
+import org.zaproxy.cybertrace.data.DefaultZapDataProvider;
+import org.zaproxy.cybertrace.data.ZapDataProvider;
+import org.zaproxy.cybertrace.ui.CyberTracePanel;
+
+public class ExtensionCyberTrace extends ExtensionAdaptor {
+
+    public static final String NAME = "ExtensionCyberTrace";
+    private CyberTracePanel cyberTracePanel;
+    private ZapDataProvider dataProvider;
+
+    public ExtensionCyberTrace() {
+        super(NAME);
+        this.setOrder(90);
+    }
+
+    @Override
+    public String getUIName() {
+        return Constant.messages.getString("cybertrace.name");
+    }
+
+    @Override
+    public String getDescription() {
+        return Constant.messages.getString("cybertrace.desc");
+    }
+
+    @Override
+    public void hook(ExtensionHook extensionHook) {
+        super.hook(extensionHook);
+
+        dataProvider = new DefaultZapDataProvider();
+
+        if (getView() != null) {
+            cyberTracePanel = new CyberTracePanel(dataProvider);
+            extensionHook.getHookView().addSelectPanel(cyberTracePanel);
+
+            org.zaproxy.zap.extension.help.ExtensionHelp.enableHelpKey(cyberTracePanel, "cybertrace");
+        }
+    }
+
+    @Override
+    public void start() {
+        // Nothing to do on start
+    }
+
+    @Override
+    public void stop() {
+        // Nothing to do on stop
+    }
+
+    @Override
+    public String getAuthor() {
+        return Constant.ZAP_TEAM;
+    }
+
+    @Override
+    public boolean supportsDb(String type) {
+        return true;
+    }
+
+    @Override
+    public boolean supportsLowMemory() {
+        return true;
+    }
+}
